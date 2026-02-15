@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import StarBackground from './components/StarBackground';
 import Hero from './components/Hero';
@@ -9,68 +9,54 @@ import { MEMBERS } from './constants';
 
 const App: React.FC = () => {
   const [hidden, setHidden] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { scrollY } = useScroll();
 
-  // Handle Navbar visibility based on scroll direction
+  // Sembunyikan navbar saat scroll ke bawah, munculkan saat scroll ke atas
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() ?? 0;
     if (latest > previous && latest > 150) {
       setHidden(true);
+      setIsMenuOpen(false); // Otomatis tutup menu mobile saat scroll
     } else {
       setHidden(false);
     }
   });
 
-  const linkVariants = {
-    hover: { 
-      y: -2,
-      scale: 1.05,
-      color: "#ffffff",
-      transition: { type: "spring", stiffness: 400, damping: 10 }
-    },
-    tap: { scale: 0.95 }
-  };
-
-  const buttonVariants = {
-    hover: { 
-      scale: 1.05,
-      backgroundColor: "rgba(255, 255, 255, 0.15)",
-      boxShadow: "0 0 20px rgba(34, 211, 238, 0.3)",
-      transition: { type: "spring", stiffness: 400, damping: 10 }
-    },
-    tap: { scale: 0.95 }
-  };
+  const menuItems = [
+    { name: 'Beranda', href: '#' },
+    { name: 'Anomali', href: '#members' },
+    { name: 'Saluran', href: 'https://whatsapp.com/channel/0029VasomJH6BIEpfx8CB71h' }
+  ];
 
   const sectionVariants = {
-    hidden: { opacity: 0, y: 50, filter: 'blur(10px)' },
+    hidden: { opacity: 0, y: 30 },
     visible: { 
       opacity: 1, 
       y: 0, 
-      filter: 'blur(0px)',
-      transition: { duration: 0.8, ease: "easeOut" }
+      transition: { duration: 0.6, ease: "easeOut" }
     }
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-black text-white selection:bg-cyan-500/30">
+    <div className="min-h-screen relative overflow-x-hidden bg-black text-white selection:bg-cyan-500/30">
       <StarBackground />
 
-      {/* Navigation - Hides on scroll down, shows on scroll up */}
+      {/* Navigation */}
       <motion.nav 
         variants={{
           visible: { y: 0 },
           hidden: { y: "-100%" },
         }}
         animate={hidden ? "hidden" : "visible"}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
-        className="fixed top-0 left-0 right-0 z-50 px-6 py-4 glass border-b-0 border-white/5"
+        className="fixed top-0 left-0 right-0 z-[100] px-4 md:px-6 py-4 glass border-b border-white/5"
       >
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <motion.div 
-            whileHover={{ scale: 1.02 }}
-            className="text-xl font-bold tracking-tighter flex items-center gap-3 cursor-pointer"
+            whileTap={{ scale: 0.95 }}
+            className="text-lg md:text-xl font-bold tracking-tighter flex items-center gap-2 md:gap-3 cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden border border-white/20">
               <img 
                 src="https://i.ibb.co.com/gMYJts6g/IMG-20260215-WA0145.jpg" 
                 alt="Galaxy Logo" 
@@ -80,115 +66,137 @@ const App: React.FC = () => {
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">GALAXY</span>
           </motion.div>
           
+          {/* Desktop Menu */}
           <div className="hidden md:flex space-x-8 text-sm font-medium text-gray-400">
-            {['Beranda', 'Anomali', 'WhatsApp'].map((item) => (
-              <motion.a
-                key={item}
-                href={item === 'Anomali' ? '#members' : (item === 'WhatsApp' ? 'https://whatsapp.com/channel/0029VasomJH6BIEpfx8CB71h' : '#')}
-                target={item === 'WhatsApp' ? '_blank' : undefined}
-                variants={linkVariants}
-                whileHover="hover"
-                whileTap="tap"
-                className="transition-colors cursor-pointer"
+            {menuItems.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                className="hover:text-white transition-colors cursor-pointer"
               >
-                {item}
-              </motion.a>
+                {item.name}
+              </a>
             ))}
           </div>
 
-          <motion.a
-            href="https://chat.whatsapp.com/HSKefxoBDoOGJEZBKXXyBf?mode=gi_t"
-            target="_blank"
-            variants={buttonVariants}
-            whileHover="hover"
-            whileTap="tap"
-            className="px-5 py-2 glass rounded-full text-sm font-semibold transition-all border border-white/10 text-cyan-400"
-          >
-            Join WhatsApp
-          </motion.a>
+          <div className="flex items-center gap-4">
+            <motion.a
+              href="https://chat.whatsapp.com/HSKefxoBDoOGJEZBKXXyBf?mode=gi_t"
+              target="_blank"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="hidden sm:block px-4 md:px-5 py-2 glass rounded-full text-xs md:text-sm font-semibold border border-white/10 text-cyan-400"
+            >
+              Join WhatsApp
+            </motion.a>
+
+            {/* Mobile Toggle */}
+            <button 
+              className="md:hidden p-2 text-white"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              <div className="w-6 h-5 flex flex-col justify-between">
+                <span className={`h-0.5 w-full bg-white transition-all ${isMenuOpen ? 'rotate-45 translate-y-2' : ''}`} />
+                <span className={`h-0.5 w-full bg-white transition-all ${isMenuOpen ? 'opacity-0' : ''}`} />
+                <span className={`h-0.5 w-full bg-white transition-all ${isMenuOpen ? '-rotate-45 -translate-y-2.5' : ''}`} />
+              </div>
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Menu Overlay */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden absolute top-full left-0 right-0 bg-black/95 backdrop-blur-xl border-b border-white/10 overflow-hidden"
+            >
+              <div className="flex flex-col p-6 space-y-4">
+                {menuItems.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="text-lg font-medium text-gray-300 hover:text-white"
+                  >
+                    {item.name}
+                  </a>
+                ))}
+                <a
+                  href="https://chat.whatsapp.com/HSKefxoBDoOGJEZBKXXyBf?mode=gi_t"
+                  target="_blank"
+                  className="py-3 text-center rounded-xl bg-cyan-500/20 text-cyan-400 font-bold border border-cyan-500/30"
+                >
+                  Join WhatsApp Group
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.nav>
 
-      <main className="relative z-10 max-w-7xl mx-auto pt-24 pb-32">
-        <motion.div
-          variants={sectionVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, amount: 0.1 }}
-        >
+      <main className="relative z-10 max-w-7xl mx-auto pt-20 pb-20">
+        <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <Hero />
         </motion.div>
         
-        <motion.div 
-          className="px-6"
-          variants={sectionVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, amount: 0.3 }}
-        >
+        <div className="px-4 md:px-6">
           <Terminal />
-        </motion.div>
+        </div>
 
-        <section id="members" className="px-6 mt-32">
+        <section id="members" className="px-4 md:px-6 mt-20 md:mt-32">
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
+            initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, amount: 0.5 }}
-            transition={{ duration: 0.6 }}
-            className="mb-12"
+            viewport={{ once: true }}
+            className="mb-10 md:mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-mono font-bold text-white flex items-center">
-              <span className="text-pink-500 mr-4">/</span>
+            <h2 className="text-2xl md:text-4xl font-mono font-bold text-white flex items-center">
+              <span className="text-pink-500 mr-3 md:mr-4">/</span>
               Anomali Galaxy
             </h2>
-            <div className="h-1 w-20 bg-gradient-to-r from-pink-500 to-transparent mt-2 rounded-full" />
+            <div className="h-1 w-16 md:w-24 bg-gradient-to-r from-pink-500 to-transparent mt-2 rounded-full" />
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
-            {MEMBERS.map((member, index) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10 lg:gap-12">
+            {MEMBERS.map((member) => (
               <MemberCard key={member.id} member={member} />
             ))}
           </div>
         </section>
 
         {/* Footer */}
-        <motion.footer 
-          variants={sectionVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, amount: 0.1 }}
-          className="mt-40 border-t border-white/10 pt-12 px-6"
-        >
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 opacity-60">
-            <div className="text-sm font-mono tracking-tight">
-              © 2024 GALAXY CREATOR. All Space Rights Reserved.
+        <footer className="mt-32 md:mt-48 border-t border-white/10 pt-10 pb-10 px-4 md:px-6">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-8 opacity-60">
+            <div className="text-xs md:text-sm font-mono text-center md:text-left">
+              © 2024 GALAXY CREATOR.<br className="md:hidden" /> All Space Rights Reserved.
             </div>
-            <div className="flex gap-6 text-sm">
+            <div className="flex flex-wrap justify-center gap-4 md:gap-8 text-xs md:text-sm">
               {[
                 { name: 'WhatsApp Group', url: 'https://chat.whatsapp.com/HSKefxoBDoOGJEZBKXXyBf?mode=gi_t' },
-                { name: 'WhatsApp Channel', url: 'https://whatsapp.com/channel/0029VasomJH6BIEpfx8CB71h' },
-                { name: 'YouTube', url: '#' }
+                { name: 'WhatsApp Channel', url: 'https://whatsapp.com/channel/0029VasomJH6BIEpfx8CB71h' }
               ].map((social) => (
-                <motion.a
+                <a
                   key={social.name}
                   href={social.url}
                   target="_blank"
-                  variants={linkVariants}
-                  whileHover="hover"
-                  whileTap="tap"
-                  className="transition-colors hover:text-white"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
                 >
                   {social.name}
-                </motion.a>
+                </a>
               ))}
             </div>
           </div>
-        </motion.footer>
+        </footer>
       </main>
 
       {/* Decorative Gradients */}
-      <div className="fixed top-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-cyan-500/10 blur-[120px] pointer-events-none" />
-      <div className="fixed bottom-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-pink-500/10 blur-[120px] pointer-events-none" />
+      <div className="fixed top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-cyan-500/5 blur-[120px] pointer-events-none" />
+      <div className="fixed bottom-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-pink-500/5 blur-[120px] pointer-events-none" />
     </div>
   );
 };
