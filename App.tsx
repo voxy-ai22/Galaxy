@@ -29,12 +29,13 @@ const App: React.FC = () => {
     { name: 'Saluran', href: 'https://whatsapp.com/channel/0029VasomJH6BIEpfx8CB71h' }
   ];
 
+  // Pastikan initial state tidak terlalu "tersembunyi" untuk fallback
   const sectionVariants = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: { opacity: 0.01, y: 20 },
     visible: { 
       opacity: 1, 
       y: 0, 
-      transition: { duration: 0.6, ease: "easeOut" }
+      transition: { duration: 0.5, ease: "easeOut" }
     }
   };
 
@@ -44,6 +45,7 @@ const App: React.FC = () => {
 
       {/* Navigation */}
       <motion.nav 
+        initial={{ y: 0 }}
         variants={{
           visible: { y: 0 },
           hidden: { y: "-100%" },
@@ -149,7 +151,7 @@ const App: React.FC = () => {
 
         <section id="members" className="px-4 md:px-6 mt-20 md:mt-32">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0.01, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="mb-10 md:mb-16"
